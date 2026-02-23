@@ -85,6 +85,26 @@ Thermistor::Thermistor(int PIN,
   _NTC_25C = NTC_25C;
   _BETA = BETA;
   _VREF = VREF;
+  _VREF_ADC = VREF;
+
+  pinMode(_PIN, INPUT);
+}
+
+// Constructor para parametro BETA del termistor.
+Thermistor::Thermistor(int PIN,
+                       long RESISTOR,
+                       long NTC_25C,
+                       float BETA,
+                       float VREF,
+                       float VREF_ADC){
+  _PIN = PIN;
+  _RESISTOR = RESISTOR;
+  _NTC_25C = NTC_25C;
+  _BETA = BETA;
+  _VREF = VREF;
+  _VREF_ADC = VREF_ADC;
+  esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_DB_12, ADC_WIDTH_BIT_12, 1100, &adc_chars);
+  analogSetAttenuation(ADC_11db);
 
   pinMode(_PIN, INPUT);
 }
@@ -232,6 +252,8 @@ uint16_t Thermistor::getADC(){
 
   ADC_filtered = EMA_filter(pVal);
 
+  // printf("ADC raw: %d\n", ADC_filtered);
+
   return ADC_filtered;
   }
 #endif
@@ -249,7 +271,11 @@ double Thermistor::calcNTC(Thermistor_connection ConType){
     NTC /= ADC_VALUE;
     return NTC;
   }
-    NTC = ADC_VALUE * _VREF / (float)_ADC_MAX;
+
+  auto mv = esp_adc_cal_raw_to_voltage(ADC_VALUE, &adc_chars);
+  // printf("Voltage raw calibrated: %lu\n", mv);
+    NTC = (float)mv / 1000.0;
+  // printf("Voltage raw: %f\n", NTC);
     NTC /= (_VREF - NTC);
     NTC *= (float)_RESISTOR;
     return NTC;

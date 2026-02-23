@@ -46,9 +46,13 @@ enum Thermistor_connection {
   };
 
 
+#include <esp_adc_cal.h>
+static esp_adc_cal_characteristics_t adc_chars;
+
+
 class Thermistor {
     private:
-			#if defined(__LGT8F__)
+			#if defined(__LGT8F__) || defined(ARDUINO_ESP32C3_DEV)
 			  int _ADC_MAX = 4096;  //ADC max. value (4093) + 1 -> 4096. But it will be 4069 by design.
 			#elif defined(__AVR_ATmega168__) || defined(__AVR_ATmega328P__) || defined(__AVR_ATmega328__)
 				int _ADC_MAX = 1024;  //ADC max. value (1023) + 1 -> 1024.
@@ -64,6 +68,7 @@ class Thermistor {
         double _d = 0.0;
         float _BETA = 0.0;
         float _VREF;
+        float _VREF_ADC;
 
 				void calcCoefficients3(float, long, float, long, float, long);
 				void calcCoefficients4(float, long, float, long, float, long, float, long);
@@ -85,6 +90,7 @@ class Thermistor {
         Thermistor(int, long, long, double, double, double, double, float); // Constructor para 4 parametros (A,B,C,D).
         Thermistor(int, long, long, double, double, double, float); // Constructor para 3 parametros (A,B,D.. C = 0).
         Thermistor(int, long, long, float, float); // Constructor para parametro BETA del termistor.
+        Thermistor(int, long, long, float, float, float); // Constructor para parametro BETA del termistor.
 				Thermistor(int, long, long, float, long, float, long, float, float); // Constructor cuando se desconoce los parámetros del termistor. 3 Coeficientes
 				Thermistor(int, long, long, float, long, float, long, float, long, float, float); // Constructor cuando se desconoce los parámetros del termistor. 4 Coeficientes
         Thermistor(const Thermistor&) = delete; // Constructor de copia.
